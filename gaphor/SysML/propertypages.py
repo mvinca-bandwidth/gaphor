@@ -13,6 +13,7 @@ from gaphor.SysML.blocks.block import BlockItem
 from gaphor.SysML.blocks.interfaceblock import InterfaceBlockItem
 from gaphor.SysML.blocks.property import PropertyItem
 from gaphor.SysML.blocks.proxyport import ProxyPortItem
+from gaphor.SysML.blocks.viewpoint import ViewpointItem
 from gaphor.SysML.requirements import RequirementItem
 from gaphor.transaction import Transaction
 from gaphor.UML.classes.classespropertypages import (
@@ -111,10 +112,83 @@ class RequirementItemPropertyPage(PropertyPageBase):
             self.item.show_text = button.get_active()
 
 
+@PropertyPages.register(sysml.Viewpoint)
+class ViewpointPropertyPage(PropertyPageBase):
+    order = 15
+
+    def __init__(self, subject: sysml.Viewpoint, event_manager):
+        super().__init__()
+        assert subject
+        self.subject = subject
+        self.event_manager = event_manager
+        self.watcher = subject.watcher()
+
+    def construct(self):
+        builder = new_builder(
+            "viewpoint-editor",
+            "viewpoint-purpose-buffer",
+        )
+        subject = self.subject
+
+        text_view = builder.get_object("viewpoint-purpose")
+
+        buffer = builder.get_object("viewpoint-purpose-buffer")
+        if subject.purpose:
+            buffer.set_text(subject.purpose)
+
+        @handler_blocking(buffer, "changed", self._on_purpose_changed)
+        def purpose_handler(event):
+            if not text_view.props.has_focus:
+                buffer.set_text(event.new_value or "")
+
+        self.watcher.watch("purpose", purpose_handler)
+
+        language = builder.get_object("viewpoint-language")
+        language.set_text(subject.language or "")
+
+        @handler_blocking(language, "changed", self._on_language_changed)
+        def language_handler(event):
+            if (event.new_value or "") != language.get_text():
+                language.set_text(event.new_value or "")
+
+        self.watcher.watch("language", language_handler)
+
+        presentation = builder.get_object("viewpoint-presentation")
+        presentation.set_text(subject.presentation_ or "")
+
+        @handler_blocking(presentation, "changed", self._on_presentation_changed)
+        def presentation_handler(event):
+            if (event.new_value or "") != presentation.get_text():
+                presentation.set_text(event.new_value or "")
+
+        self.watcher.watch("presentation_", presentation_handler)
+
+        return unsubscribe_all_on_destroy(
+            builder.get_object("viewpoint-editor"), self.watcher
+        )
+
+    def _on_purpose_changed(self, buffer):
+        with Transaction(self.event_manager, context="editing"):
+            self.subject.purpose = buffer.get_text(
+                buffer.get_start_iter(), buffer.get_end_iter(), False
+            )
+
+    def _on_language_changed(self, entry):
+        with Transaction(self.event_manager, context="editing"):
+            self.subject.language = entry.get_text()
+
+    def _on_presentation_changed(self, entry):
+        with Transaction(self.event_manager, context="editing"):
+            self.subject.presentation_ = entry.get_text()
+
+
 ATTRIBUTES_PAGE_CLASSIFIERS.extend([sysml.ValueType])
-OPERATIONS_PAGE_CLASSIFIERS.extend([sysml.Block, sysml.InterfaceBlock, sysml.ValueType])
+OPERATIONS_PAGE_CLASSIFIERS.extend(
+    [sysml.Block, sysml.InterfaceBlock, sysml.ValueType, sysml.Viewpoint]
+)
 PropertyPages.register(BlockItem)(ShowOperationsPage)
 PropertyPages.register(InterfaceBlockItem)(ShowOperationsPage)
+PropertyPages.register(ViewpointItem)(ShowOperationsPage)
 
 PropertyPages.register(UML.Property)(TypedElementPropertyPage)
 PropertyPages.register(PropertyItem)(ShowTypedElementPropertyPage)

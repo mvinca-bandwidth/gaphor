@@ -10,6 +10,12 @@ from gaphor.SysML.propertypages import (
     PropertyAggregationPropertyPage,
     RequirementItemPropertyPage,
     RequirementPropertyPage,
+    ViewpointPropertyPage,
+)
+from gaphor.UML.classes.classespropertypages import (
+    AttributesPage,
+    OperationsPage,
+    ShowOperationsPage,
 )
 from gaphor.UML.propertypages import (
     ShowTypedElementPropertyPage,
@@ -78,6 +84,111 @@ def test_requirement_height_reset(diagram, element_factory):
 
     item.subject.text = "test"
     assert item.height == DEFAULT_HEIGHT
+
+
+def buffer_text(text_view):
+    buffer = text_view.get_buffer()
+    return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+
+
+def test_viewpoint_property_page_purpose(element_factory, event_manager):
+    subject = element_factory.create(SysML.sysml.Viewpoint)
+    property_page = ViewpointPropertyPage(subject, event_manager)
+
+    widget = property_page.construct()
+    purpose = find(widget, "viewpoint-purpose")
+    purpose.get_buffer().set_text("test")
+
+    assert subject.purpose == "test"
+
+
+def test_viewpoint_property_page_language(element_factory, event_manager):
+    subject = element_factory.create(SysML.sysml.Viewpoint)
+    property_page = ViewpointPropertyPage(subject, event_manager)
+
+    widget = property_page.construct()
+    language = find(widget, "viewpoint-language")
+    language.set_text("test")
+
+    assert subject.language == "test"
+
+
+def test_viewpoint_property_page_presentation(element_factory, event_manager):
+    subject = element_factory.create(SysML.sysml.Viewpoint)
+    property_page = ViewpointPropertyPage(subject, event_manager)
+
+    widget = property_page.construct()
+    presentation = find(widget, "viewpoint-presentation")
+    presentation.set_text("test")
+
+    assert subject.presentation_ == "test"
+
+
+def test_viewpoint_property_page_shows_current_values(element_factory, event_manager):
+    subject = element_factory.create(SysML.sysml.Viewpoint)
+    subject.purpose = "Address security concerns"
+    subject.language = "SysML"
+    subject.presentation_ = "Slides"
+    property_page = ViewpointPropertyPage(subject, event_manager)
+
+    widget = property_page.construct()
+
+    assert buffer_text(find(widget, "viewpoint-purpose")) == subject.purpose
+    assert find(widget, "viewpoint-language").get_text() == "SysML"
+    assert find(widget, "viewpoint-presentation").get_text() == "Slides"
+
+
+def test_viewpoint_property_page_follows_the_model(element_factory, event_manager):
+    subject = element_factory.create(SysML.sysml.Viewpoint)
+    subject.purpose = "Address security concerns"
+    subject.language = "SysML"
+    subject.presentation_ = "Slides"
+    property_page = ViewpointPropertyPage(subject, event_manager)
+    widget = property_page.construct()
+
+    subject.purpose = "Address safety concerns"
+    subject.language = "UML"
+    subject.presentation_ = "Tables"
+
+    assert buffer_text(find(widget, "viewpoint-purpose")) == "Address safety concerns"
+    assert find(widget, "viewpoint-language").get_text() == "UML"
+    assert find(widget, "viewpoint-presentation").get_text() == "Tables"
+
+    del subject.purpose
+    del subject.language
+    del subject.presentation_
+
+    assert buffer_text(find(widget, "viewpoint-purpose")) == ""
+    assert find(widget, "viewpoint-language").get_text() == ""
+    assert find(widget, "viewpoint-presentation").get_text() == ""
+
+
+def test_viewpoint_has_operations_but_no_attributes(
+    diagram, element_factory, event_manager
+):
+    item = diagram.create(
+        SysML.blocks.ViewpointItem,
+        subject=element_factory.create(SysML.sysml.Viewpoint),
+    )
+
+    assert ViewpointPropertyPage in PropertyPages.find(item.subject)
+    assert OperationsPage(item.subject, event_manager).construct()
+    assert AttributesPage(item.subject, event_manager).construct() is None
+    assert ShowOperationsPage in PropertyPages.find(item)
+
+
+def test_show_operations_page_for_viewpoint(diagram, element_factory, event_manager):
+    item = diagram.create(
+        SysML.blocks.ViewpointItem,
+        subject=element_factory.create(SysML.sysml.Viewpoint),
+    )
+    property_page = ShowOperationsPage(item, event_manager)
+
+    widget = property_page.construct()
+    show_operations = find(widget, "show-operations")
+    show_operations.set_active(True)
+
+    assert item.show_operations
 
 
 def test_show_property_type_property_page_show_type(
