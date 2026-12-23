@@ -116,6 +116,7 @@ def _load_elements_and_canvasitems(  # type: ignore[explicit-any]
             element_factory,
             modeling_language,
         )
+        maybe_upgrade(upgrade_viewpoint_presentation, elem)
 
         if not (cls := modeling_language.lookup_element(elem.type, elem.ns)):
             raise UnknownModelElementError(
@@ -618,3 +619,12 @@ def upgrade_enumeration_default_values(
             and "ordering" not in elem.values
         ):
             elem.values["ordering"] = "unordered"
+
+
+@since(3, 5, 0)
+def upgrade_viewpoint_presentation(elem: element) -> None:
+    # Only the text attribute is stored as a value; the diagram items in
+    # Element.presentation are references.
+    if elem.type == "Viewpoint" and "presentation" in elem.values:
+        elem.values["presentation_"] = elem.values["presentation"]
+        del elem.values["presentation"]

@@ -396,3 +396,15 @@ def test_update_object_node_default_ordering(
     p = element_factory.lookup("1")
 
     assert p.ordering == "unordered"
+
+
+def test_upgrade_viewpoint_presentation_text(element_factory, modeling_language):
+    e = element(id="1", type="Viewpoint")
+    e.values["presentation"] = "Slides"
+
+    load_elements({"1": e}, element_factory, modeling_language, "3.4.0")
+
+    viewpoint = element_factory.lookup("1")
+
+    assert viewpoint.presentation_ == "Slides"
+    assert not viewpoint.presentation

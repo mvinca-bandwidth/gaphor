@@ -221,7 +221,7 @@ class Viewpoint(_Class):
     concernList: relation_many[_Comment]
     language: _attribute[str] = _attribute("language", str)
     method: relation_many[_Behavior]
-    presentation: _attribute[str] = _attribute("presentation", str)
+    presentation_: _attribute[str] = _attribute("presentation_", str)
     purpose: _attribute[str] = _attribute("purpose", str)
     stakeholder: relation_many[Stakeholder]
 

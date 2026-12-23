@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<gaphor xmlns="https://gaphor.org/model" xmlns:Core="https://gaphor.org/modelinglanguage/Core" xmlns:UML="https://gaphor.org/modelinglanguage/UML" version="4" gaphor-version="3.1.0">
+<gaphor xmlns="https://gaphor.org/model" xmlns:Core="https://gaphor.org/modelinglanguage/Core" xmlns:UML="https://gaphor.org/modelinglanguage/UML" version="4" gaphor-version="3.4.0">
 <model>
 <UML:Diagram id="7273ceab-20df-11ea-9209-e76c3117c943">
 <name>
@@ -9436,7 +9436,7 @@
 <ref refid="df1c105a-e3d8-11ef-a509-be7f4daace3f"/>
 </lowerValue>
 <name>
-<val>presentation</val>
+<val>presentation_</val>
 </name>
 <structuredClassifier>
 <ref refid="6c9bd1f8-213e-11ea-ab0b-c72c0738acd2"/>
