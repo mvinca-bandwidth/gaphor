@@ -224,6 +224,10 @@ requirement text {
   white-space: normal;
 }
 
+viewpoint slot {
+  white-space: normal;
+}
+
 directedrelationshippropertypath {
   dash-style: 7 5;
 }
@@ -294,6 +298,7 @@ operationalsituation name,
 controlaction name,
 interfaceblock name,
 block name,
+viewpoint name,
 property name,
 requirement name,
 c4person name,

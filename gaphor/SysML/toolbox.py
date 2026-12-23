@@ -30,6 +30,7 @@ from gaphor.SysML.sysml import (
     StateMachineDiagram,
     UseCaseDiagram,
     ValueType,
+    Viewpoint,
 )
 from gaphor.UML import diagramitems as uml_items
 from gaphor.UML.actions.actionstoolbox import actions
@@ -202,4 +203,5 @@ sysml_element_types = (
     ),
     ElementCreateInfo("usecase", i18nize("Use Case"), UseCase, (Package,)),
     ElementCreateInfo("valuetype", i18nize("Value Type"), ValueType, (Package,)),
+    ElementCreateInfo("viewpoint", i18nize("Viewpoint"), Viewpoint, (Package,)),
 )

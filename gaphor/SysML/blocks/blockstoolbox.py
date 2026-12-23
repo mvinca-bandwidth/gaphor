@@ -137,5 +137,17 @@ blocks = ToolSection(
             ),
             handle_index=SE,
         ),
+        ToolDef(
+            "toolbox-viewpoint",
+            gettext("Viewpoint"),
+            "gaphor-viewpoint-symbolic",
+            None,
+            new_item_factory(
+                sysml_items.ViewpointItem,
+                sysml.Viewpoint,
+                config_func=namespace_config,
+            ),
+            handle_index=SE,
+        ),
     ),
 )

@@ -111,3 +111,4 @@ Shortcut keys are specific to a modelling language - any that are not re-defined
 |trace-dependency | <kbd>y</kbd>|
 |value-type | <kbd>Shift</kbd><kbd>L</kbd>|
 |verify-dependency | <kbd>Shift</kbd><kbd>V</kbd>|
+|viewpoint | None|
